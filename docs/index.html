@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>magfocus — focusing light onto magnetically actuated nanoparticles</title>
+<meta name="description" content="Open simulation of selective laser focusing onto magnetically actuated nanoparticles inside a scattering medium, using a DMD and the SVD of a differential transmission matrix.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f4f6f7;
+    --ink: #17212b;
+    --muted: #56616c;
+    --rule: #d3d9de;
+    --laser: #c8141c;          /* 671 nm */
+    --stage: #0d1116;          /* dark-field stage behind the images */
+    --stage-ink: #e9edf1;
+    --code-bg: #e8ecef;
+    --link: #1d4f86;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --page: #161b21;
+      --ink: #e4e8ec;
+      --muted: #9aa5af;
+      --rule: #2e3740;
+      --laser: #ff4a4f;
+      --stage: #0a0d10;
+      --stage-ink: #e9edf1;
+      --code-bg: #1f262e;
+      --link: #8cbcf0;
+    }
+  }
+  * { box-sizing: border-box; }
+  :root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+  body {
+    margin: 0; background: var(--page); color: var(--ink);
+    font-family: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    font-size: 1.125rem; line-height: 1.62; font-optical-sizing: auto;
+  }
+  a { color: var(--link); text-underline-offset: 0.18em; }
+  a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--laser); outline-offset: 3px; }
+  .measure { max-width: 68ch; margin: 0 auto; padding: 0 1.25rem; }
+  .wide { max-width: 1040px; margin: 0 auto; padding: 0 1.25rem; }
+
+  /* hero: the dark-field stage */
+  header.stage { background: var(--stage); color: var(--stage-ink); padding: 3.2rem 0 3rem; }
+  .stage-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.5rem; align-items: center; }
+  h1 { font-weight: 500; font-size: clamp(2rem, 4.2vw, 3.1rem); line-height: 1.08; letter-spacing: -0.012em; margin: 0 0 1rem; }
+  .wavelength { color: #ff4a4f; font-style: italic; }
+  .lede { font-size: 1.2rem; line-height: 1.5; color: #c4ccd4; margin: 0 0 1.4rem; max-width: 34em; }
+  .authors { font-size: 1rem; color: #aab4be; margin: 0; }
+  .authors a { color: #d5e6f7; }
+  .actions { margin-top: 1.6rem; display: flex; flex-wrap: wrap; gap: 0.8rem; }
+  .actions a { color: var(--stage-ink); border: 1px solid #45505b; padding: 0.45rem 0.95rem; border-radius: 2px; text-decoration: none; font-size: 0.98rem; }
+  .actions a:hover { border-color: #ff4a4f; }
+
+  /* compare slider */
+  .compare { position: relative; aspect-ratio: 1 / 1; width: 100%; max-width: 480px; justify-self: end; user-select: none; }
+  .compare img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .compare .top { clip-path: inset(0 calc(100% - var(--pos, 50%)) 0 0); }
+  .compare .divider { position: absolute; top: 0; bottom: 0; left: var(--pos, 50%); width: 2px; background: #ff4a4f; transform: translateX(-1px); pointer-events: none; }
+  .compare input[type=range] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; margin: 0; }
+  .compare-caption { display: flex; justify-content: space-between; font-size: 0.92rem; color: #aab4be; max-width: 480px; justify-self: end; width: 100%; margin-top: 0.5rem; }
+  .compare-wrap { display: grid; }
+
+  main section { padding: 2.6rem 0 0.4rem; }
+  h2 { font-weight: 600; font-size: 1.55rem; line-height: 1.2; margin: 0 0 0.8rem; }
+  p { margin: 0 0 1rem; }
+  ol.chain { padding-left: 1.3rem; margin: 0 0 1rem; }
+  ol.chain li { margin-bottom: 0.45rem; }
+  ol.chain li::marker { color: var(--laser); font-weight: 600; }
+  figure { margin: 1.6rem 0 0.6rem; }
+  figure img { width: 100%; height: auto; display: block; background: #fff; border-radius: 2px; }
+  figcaption { font-size: 0.95rem; color: var(--muted); line-height: 1.45; margin-top: 0.55rem; max-width: 80ch; }
+  .numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0.2rem 2rem; margin: 1.2rem 0 0.4rem; padding: 0; list-style: none; }
+  .numbers li { border-top: 1px solid var(--rule); padding: 0.6rem 0 0.7rem; }
+  .numbers strong { display: block; font-size: 1.7rem; font-weight: 500; line-height: 1.1; }
+  .numbers span { color: var(--muted); font-size: 0.98rem; }
+  ul.plain { padding-left: 1.2rem; }
+  ul.plain li { margin-bottom: 0.35rem; }
+  pre { background: var(--code-bg); padding: 0.9rem 1rem; overflow-x: auto; border-radius: 2px; margin: 0 0 1rem; }
+  code, pre { font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace; font-size: 0.86rem; line-height: 1.5; }
+  p code, li code { background: var(--code-bg); padding: 0.05rem 0.3rem; border-radius: 2px; }
+  .cite { position: relative; }
+  .cite button { position: absolute; top: 0.5rem; right: 0.5rem; font: inherit; font-size: 0.85rem; background: var(--page); color: var(--ink); border: 1px solid var(--rule); padding: 0.2rem 0.6rem; border-radius: 2px; cursor: pointer; }
+  footer { border-top: 1px solid var(--rule); margin-top: 3rem; padding: 1.4rem 0 2.4rem; color: var(--muted); font-size: 0.95rem; }
+
+  @media (max-width: 760px) {
+    .stage-grid { grid-template-columns: 1fr; }
+    .compare, .compare-caption { justify-self: start; }
+    header.stage { padding-top: 2.2rem; }
+  }
+</style>
+</head>
+<body>
+<header class="stage">
+  <div class="wide stage-grid">
+    <div>
+      <h1>Focusing <span class="wavelength">671 nm</span> light onto magnetic nanoparticles hidden inside a scattering sandwich</h1>
+      <p class="lede">An open, end-to-end simulation of a DMD-based system that finds buried 500&nbsp;nm magnetic particles by moving them with a magnet, and then focuses light onto each one using the singular value decomposition of a differential transmission matrix.</p>
+      <p class="authors">Ufuk Görkem Kırabalı and Hüseyin Üvet, Department of Mechatronics Engineering, Yildiz Technical University</p>
+      <div class="actions">
+        <a href="https://github.com/galaturka/magfocus">Code on GitHub</a>
+        <a href="#reproduce">Run the simulation</a>
+        <a href="#cite">Cite</a>
+      </div>
+    </div>
+    <div class="compare-wrap">
+      <div class="compare" id="compare" style="--pos: 50%">
+        <img src="assets/speckle.png" alt="Speckle at the particle plane for a random DMD pattern" width="900" height="900">
+        <img class="top" src="assets/focus.png" alt="Focus at the particle plane for the SVD-derived DMD pattern" width="900" height="900">
+        <div class="divider"></div>
+        <input type="range" min="0" max="100" value="50" aria-label="Drag to compare the random pattern with the SVD focus">
+      </div>
+      <div class="compare-caption"><span>SVD focus</span><span>random pattern</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="measure">
+    <h2>What the simulation shows</h2>
+    <p>Laser therapies for skin cancer stop working a short distance below the surface, because tissue scatters light into a random speckle. Wavefront shaping can undo that scattering, but only if something tells the optics where the target is. Here the target is a magnetic particle: a magnet moves it, the change in the measured transmission matrix reveals it, and the singular vectors of that change are the wavefronts that focus light onto it.</p>
+    <p>The comparison above is the particle plane inside the sample, which no camera can see. Left of the red line is the focus from the singular vector; right of it is the speckle from a random pattern. The circle marks the 500&nbsp;nm particle at its true size. Each image has its own colour scale: the focus peak is 11 times brighter than the brightest speckle grain.</p>
+  </section>
+
+  <section class="measure">
+    <h2>How the simulation works</h2>
+    <p>Every element in the light path is modelled, in the order the light meets it:</p>
+    <ol class="chain">
+      <li>A Vialux V-7001 DMD shows an eight-level Lee hologram; an iris in the Fourier plane keeps one diffraction order.</li>
+      <li>A relay and a 40× condenser image the DMD onto three layers of adhesive tape, modelled as rough phase screens.</li>
+      <li>Light crosses a coverslip and reaches a 70&nbsp;wt% glycerol–water chamber holding micromod nanomag-D (500&nbsp;nm) or synomag-D (50&nbsp;nm) particles, which scatter it according to Mie theory.</li>
+      <li>The light passes a second coverslip and three more tape layers, so the particles stay hidden from the camera.</li>
+      <li>A 40×/0.65 objective and a hardware-triggered camera record the speckle with shot noise, read noise and 12-bit quantisation.</li>
+      <li>A NdFeB magnet moves the particles between measurements, while Brownian motion keeps moving them during each one.</li>
+    </ol>
+    <p>Propagation uses a multi-slice beam propagation method with the angular spectrum method between screens. The particle response uses a separable scalar Mie kernel that matches Mie theory to within 0.1%. Magnetic forces come from the particles' datasheet magnetisation, and drag includes a wall correction.</p>
+  </section>
+
+  <section class="wide">
+    <figure>
+      <img src="assets/fig1.png" alt="Lee-encoded DMD pattern, Fourier plane with the iris, and the modelled sandwich" width="2160" height="645" loading="lazy">
+      <figcaption>Figure 1. The DMD pattern, the Fourier plane where the iris keeps one order, and the sandwich drawn to scale in depth.</figcaption>
+    </figure>
+  </section>
+
+  <section class="measure">
+    <h2>Results</h2>
+    <p>Each moved particle adds exactly two singular values above the noise floor: one for where it was and one for where it went. Four particles add eight. A 50&nbsp;nm particle adds none, so it cannot serve as a guidestar in this setup.</p>
+    <ul class="numbers">
+      <li><strong>34%</strong><span>of ideal phase conjugation reached on one 500&nbsp;nm particle</span></li>
+      <li><strong>1.5&nbsp;µm</strong><span>focus width (FWHM) at 450&nbsp;µm below the input scatterer</span></li>
+      <li><strong>8.1×10⁻⁶</strong><span>share of the transmission matrix that one particle changes</span></li>
+      <li><strong>0.17 → 0.61</strong><span>focusing efficiency from water to 85&nbsp;wt% glycerol</span></li>
+    </ul>
+  </section>
+
+  <section class="wide">
+    <figure>
+      <img src="assets/fig2.png" alt="Singular value spectra, speckle and focus at the particle plane" width="2160" height="645" loading="lazy">
+      <figcaption>Figure 2. (a) Singular values of the differential transmission matrix. (b) Speckle for a random pattern. (c) The focus from the best singular vector; circles at true particle size mark the particle now (A, solid) and during the second measurement (B, dashed).</figcaption>
+    </figure>
+  </section>
+
+  <section class="measure">
+    <p>The focus is not centred on the particle. Because the particle's old and new positions produce nearly equal singular values, each singular vector mixes the two, and part of the light goes to the empty position. This mixing, not noise, is the main loss, and it is the problem the next version of the protocol addresses.</p>
+    <p>Two practical findings matter for experiments. A global phase drift of only 0.2&nbsp;rad between measurements hides the particle completely unless each matrix is phase-aligned first. Laser intensity noise of 0.5% creates a false singular vector stronger than the particle, which normalising each camera frame removes.</p>
+  </section>
+
+  <section class="wide">
+    <figure>
+      <img src="assets/fig3.png" alt="Multi-particle selectivity matrix, actuation time versus Brownian motion, focusing versus viscosity" width="2160" height="660" loading="lazy">
+      <figcaption>Figure 3. (a) How much light each singular vector delivers to each of four particles. (b) Magnetic actuation time and Brownian motion for 500&nbsp;nm and 50&nbsp;nm particles. (c) Focusing efficiency against glycerol content.</figcaption>
+    </figure>
+  </section>
+
+  <section class="measure" id="reproduce">
+    <h2>Run the simulation</h2>
+    <p>The code needs Python 3.10 or later, NumPy, SciPy, Matplotlib and Pillow. A quick run checks the installation in a few minutes; the full run takes about an hour on one CPU core with five realisations per point.</p>
+<pre><code>git clone https://github.com/galaturka/magfocus.git
+cd magfocus
+pip install -r requirements.txt
+python run_all.py --out results_quick --quick
+python run_all.py --out results --seeds 5</code></pre>
+    <p>The exact scripts behind the ICAME 2026 short paper are in <code>paper_v1/</code>, and their outputs are in <code>results_v1/</code>. Every parameter is in <code>magfocus/config.py</code>.</p>
+  </section>
+
+  <section class="measure">
+    <h2>What the model assumes</h2>
+    <ul class="plain">
+      <li>Light is a scalar field travelling forward only, so polarisation and back-reflections between layers are ignored.</li>
+      <li>Particles are homogeneous spheres that do not interact with each other or with the coverslip.</li>
+      <li>Tape roughness, iron-oxide optical constants and the iron content of the 500&nbsp;nm particles are literature values, not measurements. They are marked <code>VERIFY</code> in the configuration.</li>
+      <li>Drift is a mixture of two independent realisations of the medium, which is accurate only for small decorrelation.</li>
+      <li>Results in <code>results_v1/</code> come from single realisations and carry a spread of about ±0.1 in efficiency.</li>
+    </ul>
+    <p>Structural results such as the singular value counts, the mixing and the need for phase alignment are robust to these choices. Absolute efficiencies are not, and will change once the model is calibrated against the experiment.</p>
+  </section>
+
+  <section class="measure" id="cite">
+    <h2>Cite</h2>
+    <p>If you use this code, please cite the short paper and the software archive.</p>
+    <div class="cite">
+<pre id="bibtex"><code>@inproceedings{kirabali2026magfocus,
+  author    = {K{\i}rabal{\i}, Ufuk G{\"o}rkem and {\"U}vet, H{\"u}seyin},
+  title     = {Toward Laser Targeting in Scattering Tissue: Selective Light
+               Focusing onto Magnetically Actuated Nanoparticles via
+               Differential Transmission Matrix},
+  booktitle = {International Conference on Advances in Mechanical
+               Engineering (ICAME 2026)},
+  address   = {Istanbul, T{\"u}rkiye},
+  year      = {2026}
+}</code></pre>
+      <button type="button" id="copy">Copy</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="measure">
+    <p>Code released under the MIT License. This work is part of an M.Sc. thesis at Yildiz Technical University.</p>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var box = document.getElementById("compare");
+    var range = box.querySelector("input");
+    function set(v) { box.style.setProperty("--pos", v + "%"); }
+    range.addEventListener("input", function () { set(range.value); });
+    set(range.value);
+    var btn = document.getElementById("copy");
+    btn.addEventListener("click", function () {
+      var text = document.getElementById("bibtex").innerText;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(function () {
+          btn.textContent = "Copied";
+          setTimeout(function () { btn.textContent = "Copy"; }, 1500);
+        }, function () { btn.textContent = "Select and copy"; });
+      } else { btn.textContent = "Select and copy"; }
+    });
+  })();
+</script>
+</body>
+</html>

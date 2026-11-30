@@ -1,0 +1,38 @@
+[    0.0s] dx = 0.513 um, domain = 328.3 um, n_liquid = 1.4309
+[    3.2s]   Lee basis J=3 energy=0.99998, iris NA=0.329
+[    4.0s]   precomputing medium state a ...
+[    5.2s]     precompute 8/768
+[   24.6s]     precompute 136/768
+[   44.3s]     precompute 264/768
+[   63.5s]     precompute 392/768
+[   83.1s]     precompute 520/768
+[  102.6s]     precompute 648/768
+[  121.9s]   precomputing medium state b ...
+[  123.1s]     precompute 8/768
+[  143.5s]     precompute 136/768
+[  163.2s]     precompute 264/768
+[  183.3s]     precompute 392/768
+[  202.5s]     precompute 520/768
+[  222.4s]     precompute 648/768
+[  243.6s] E2: four 500 nm particles
+[  286.4s]     TM A1 done (t=1.02s)
+[  327.8s]     TM B  done (t=3.70s)
+[  369.0s]     TM A2 done (t=6.37s)
+[  371.8s]   E2 best eta/ideal per particle: [0.25 0.21 0.43 0.28]
+[  371.8s] E3: drift sweep (single 500 nm)
+[  418.3s]   Tacq/tau=0.003: S1=0.03, S2=0.04, S3=0.09
+[  464.0s]   Tacq/tau=0.01: S1=0.01, S2=0.01, S3=0.01
+[  509.8s]   Tacq/tau=0.03: S1=0.03, S2=0.02, S3=0.02
+[  553.8s]   Tacq/tau=0.1: S1=0.01, S2=0.01, S3=0.01
+[  598.5s]   Tacq/tau=0.3: S1=0.02, S2=0.02, S3=0.02
+[  598.7s] E4: viscosity sweep (Brownian motion + actuation time), single 500 nm
+[  642.7s]   glycerol=0.0: S3=0.17  (t_move=0.08s, D=0.446 um2/s)
+[  686.2s]   glycerol=0.5: S3=0.44  (t_move=0.44s, D=0.077 um2/s)
+[  729.7s]   glycerol=0.7: S3=0.45  (t_move=1.65s, D=0.020 um2/s)
+[  772.2s]   glycerol=0.85: S3=0.61  (t_move=7.68s, D=0.004 um2/s)
+[  772.7s] DONE
+     TM A2 done (t=6.37s)
+[  337.4s]   E2 best eta/ideal per particle: [0.23 0.15 0.48 0.25]
+[  337.4s] E3: drift sweep (single 500 nm)
+[  429.4s]   Tacq/tau=0.003: S1=0.01, S2=0.02, S3=0.06
+[  524.0s]   Tacq/tau=0.01: S1=0.01, S2=0.04, S3=0.05
